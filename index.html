@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Consulta de Nichos</title>
+<style>
+  /* =========================================================
+     DISEÑO
+     Pensado para personas mayores o que no usan tecnología:
+     letra grande, botones grandes, una tarea por pantalla.
+     ========================================================= */
+  :root {
+    --fondo: #f3f5ec;  --sup: #ffffff;  --tinta: #23291c;  --suave: #5d6650;  --linea: #dce3cb;
+    --olivo: #556b2f;  --olivo-osc: #3f5221;  --olivo-cl: #eef2e1;  --rojo: #a93226;
+    --radio: 18px;  --sombra: 0 2px 10px rgba(40, 50, 20, .08);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans); font-size: 20px; color: var(--tinta); background: var(--fondo);
+    overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; touch-action: manipulation; }
+
+  .pantalla { position: fixed; inset: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+  .pantalla.activa { opacity: 1; visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ---------- 1. Bienvenida ---------- */
+  #inicio { align-items: center; justify-content: center; text-align: center; padding: 40px; cursor: pointer;
+            background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, var(--fondo) 70%); }
+  #inicio .logo-grande { height: min(26vh, 220px); margin-bottom: 24px; }
+  #inicio h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.5vw, 64px); color: var(--olivo-osc); line-height: 1.1; }
+  #inicio .sub { font-size: clamp(20px, 2.2vw, 26px); color: var(--suave); margin: 14px 0 44px; }
+  .boton-comenzar {
+    font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; color: #fff; background: var(--olivo);
+    padding: 26px 56px; border-radius: 999px; box-shadow: 0 8px 24px rgba(85, 107, 47, .35);
+    position: relative; display: inline-flex; align-items: center; gap: 16px;
+  }
+  .boton-comenzar::after {
+    content: ""; position: absolute; inset: -8px; border-radius: 999px; border: 3px solid var(--olivo);
+    opacity: 0; animation: onda 2.4s ease-out infinite;
+  }
+  @keyframes onda { 0% { opacity: .6; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.12); } }
+  .boton-comenzar:active { transform: scale(.97); background: var(--olivo-osc); }
+  #inicio .pie { position: absolute; bottom: 28px; left: 0; right: 0; color: var(--suave); font-size: 18px; }
+
+  /* ---------- Barra superior ---------- */
+  .barra { display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: var(--sup); border-bottom: 1px solid var(--linea); min-height: 72px; }
+  .barra .logo { height: 52px; }
+  .barra .titulo { font-family: var(--serif); font-size: 26px; color: var(--olivo-osc); flex: 1; }
+  .boton-sec {
+    font-size: 20px; font-weight: 600; color: var(--olivo-osc); background: var(--olivo-cl);
+    border: 2px solid #cfd8b0; border-radius: 14px; padding: 10px 22px; min-height: 56px;
+    display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  }
+  .boton-sec:active { background: #dfe6c8; }
+  .boton-sec .ico { font-size: 24px; line-height: 1; }
+  [hidden] { display: none !important; }
+
+  /* ---------- 2. Buscar ---------- */
+  #buscar .cuerpo { flex: 1; display: flex; flex-direction: column; padding: 14px 24px 0; min-height: 0; }
+  .pregunta { font-size: 22px; color: var(--suave); margin-bottom: 8px; }
+  .pregunta b { color: var(--tinta); }
+  .campo-caja { position: relative; }
+  #campo {
+    width: 100%; font-size: 34px; font-family: var(--serif); padding: 16px 84px 16px 24px;
+    border-radius: var(--radio); border: 3px solid var(--olivo); background: #fff; color: var(--tinta); caret-color: var(--olivo);
+  }
+  #campo::placeholder { color: #9aa38a; }
+  #campo:focus { outline: none; box-shadow: 0 0 0 5px rgba(85, 107, 47, .18); }
+  .limpiar {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px;
+    border-radius: 50%; background: var(--olivo-cl); font-size: 26px; color: var(--suave); display: none;
+  }
+  .limpiar.visible { display: block; }
+  #estado { font-size: 20px; color: var(--suave); margin: 8px 4px 8px; min-height: 28px; }
+  #estado b { color: var(--olivo-osc); }
+  #resultados { flex: 1; overflow-y: auto; min-height: 0; padding: 2px 2px 12px; -webkit-overflow-scrolling: touch; }
+  .tarjeta {
+    width: 100%; display: flex; align-items: center; gap: 18px; text-align: left; background: #fff;
+    border: 2px solid var(--linea); border-radius: var(--radio); padding: 10px 16px 10px 22px;
+    margin-bottom: 10px; min-height: 76px; box-shadow: var(--sombra);
+  }
+  .tarjeta:active { border-color: var(--olivo); background: #f7f9f0; }
+  .tarjeta .info { flex: 1; min-width: 0; }
+  .tarjeta .nom { font-family: var(--serif); font-size: 28px; line-height: 1.2; }
+  .tarjeta .fec { font-size: 18px; color: var(--suave); margin-top: 4px; }
+  .tarjeta .ubi { font-size: 18px; font-weight: 600; color: var(--olivo-osc); background: var(--olivo-cl); border-radius: 12px; padding: 8px 14px; white-space: nowrap; }
+  .tarjeta .ver { font-size: 20px; font-weight: 600; color: #fff; background: var(--olivo); border-radius: 12px; padding: 12px 18px; white-space: nowrap; }
+  .vacio { text-align: center; padding: 18px 16px; color: var(--suave); }
+  .vacio h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; color: var(--tinta); margin-bottom: 10px; }
+  .vacio ul { list-style: none; font-size: 21px; line-height: 1.7; margin-bottom: 16px; }
+  .guia { display: flex; align-items: center; justify-content: center; gap: 14px; height: 100%; color: var(--suave); font-size: 22px; text-align: center; }
+  .guia .flecha { font-size: 40px; animation: bajar 1.6s ease-in-out infinite; }
+  @keyframes bajar { 50% { transform: translateY(8px); } }
+
+  /* Teclado en orden alfabético */
+  #teclado { background: #e2e7d3; padding: 10px 16px 12px; border-top: 1px solid #cdd5b8; }
+  .fila { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; margin-bottom: 8px; }
+  .fila.ultima { grid-template-columns: 1.4fr 3fr 1.4fr; margin-bottom: 0; }
+  .tecla { height: 58px; font-size: 30px; font-weight: 600; border-radius: 14px; background: #fff; color: var(--tinta); box-shadow: 0 3px 0 #c5ceac; }
+  .tecla:active { background: var(--olivo); color: #fff; box-shadow: none; transform: translateY(3px); }
+  .tecla.accion { font-size: 22px; background: #f4f6ee; color: var(--olivo-osc); }
+
+  /* ---------- 3. Ubicación ---------- */
+  #detalle .cuerpo { flex: 1; display: flex; gap: 32px; padding: 24px 32px; min-height: 0; }
+  #detalle .izq { flex: 1 1 46%; display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow-y: auto; }
+  #detalle .der { flex: 1 1 54%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+  #detalle.sin-mapa .der { display: none; }
+  .etiqueta { font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--suave); }
+  #dNombre { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.15; margin: 6px 0; }
+  #dFecha { font-size: 22px; color: var(--suave); margin-bottom: 22px; }
+  .ubicacion { display: flex; gap: 12px; margin-bottom: 18px; }
+  .dato { flex: 1; background: var(--olivo-cl); border: 2px solid #cfd8b0; border-radius: var(--radio); padding: 14px 12px; text-align: center; }
+  .dato.seccion { flex: 1.7; }
+  .dato small { display: block; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6b7a4a; }
+  .dato b { display: block; font-size: 46px; line-height: 1.1; color: var(--olivo-osc); margin-top: 4px; overflow-wrap: anywhere; }
+  .dato.seccion b { font-size: clamp(28px, 2.8vw, 38px); margin-top: 8px; }
+  .dato .extra { font-size: 16px; color: #6b7a4a; margin-top: 2px; }
+  .indicacion { font-size: 22px; line-height: 1.5; background: #fff; border-left: 6px solid var(--olivo); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--sombra); }
+  .consejo { font-size: 18px; color: var(--suave); }
+  .mapa { width: 100%; max-width: 640px; }
+  .mapa svg { width: 100%; height: auto; max-height: calc(100vh - 190px); display: block; border-radius: var(--radio); border: 2px solid var(--linea); background: #fbfcf8; box-shadow: var(--sombra); }
+  .mapa .leyenda { margin-top: 12px; text-align: center; font-size: 22px; font-weight: 600; color: var(--olivo-osc); }
+  .leyenda .rojo { color: var(--rojo); }
+  .sec polygon { fill: #eef2e1; stroke: #7a8b45; stroke-width: 2; }
+  .sec .num { fill: #556b2f; font-size: 34px; font-weight: 700; }
+  .sec .nom { fill: #4f5d33; font-size: 16px; font-weight: 700; }
+  .sec.activa polygon { fill: #f9d9d3; stroke: #c0392b; stroke-width: 5; animation: brillo 1.4s ease-in-out infinite; }
+  .sec.activa .num, .sec.activa .nom { fill: #a93226; }
+  @keyframes brillo { 50% { fill: #f0aa9e; } }
+
+  /* ---------- Ventanas (ayuda, ¿sigue ahí?, administración) ---------- */
+  .ventana { position: fixed; inset: 0; background: rgba(35, 41, 28, .45); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
+  .ventana.visible { display: flex; }
+  .caja { background: #fff; border-radius: 24px; padding: 36px 40px; width: 100%; max-width: 760px; max-height: 94vh; overflow-y: auto; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .2); }
+  .caja h2 { font-family: var(--serif); font-weight: 400; font-size: 36px; margin-bottom: 20px; color: var(--olivo-osc); }
+  .pasos { display: grid; gap: 14px; text-align: left; margin-bottom: 20px; }
+  .paso { display: flex; gap: 18px; align-items: center; background: var(--olivo-cl); border-radius: 16px; padding: 16px 18px; font-size: 22px; }
+  .paso .n { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--olivo); color: #fff; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .boton-pri { font-size: 24px; font-weight: 600; color: #fff; background: var(--olivo); border-radius: 16px; padding: 18px 40px; min-height: 64px; margin: 4px; }
+  .boton-pri:active { background: var(--olivo-osc); }
+  .boton-pri.claro { background: var(--olivo-cl); color: var(--olivo-osc); border: 2px solid #cfd8b0; }
+  .nota { font-size: 19px; color: var(--suave); margin: 0 0 22px; line-height: 1.5; }
+  #cuenta { font-family: var(--serif); font-size: 80px; color: var(--olivo); margin: 0 0 18px; line-height: 1; }
+  .admin p { text-align: left; font-size: 18px; margin-bottom: 12px; line-height: 1.5; }
+  .admin code { background: var(--olivo-cl); padding: 2px 6px; border-radius: 4px; }
+  #estadoCarga { font-weight: 600; margin: 12px 0; min-height: 1.4em; font-size: 18px; }
+
+  /* Tablet vertical o pantalla angosta */
+  @media (max-width: 900px), (orientation: portrait) {
+    #detalle .cuerpo { flex-direction: column; overflow-y: auto; padding: 20px; }
+    #detalle .izq, #detalle .der { flex: none; overflow: visible; }
+    .mapa svg { max-height: none; }
+    .tarjeta .ubi { display: none; }
+    .barra .titulo { font-size: 22px; }
+  }
+  /* Pantalla baja */
+  @media (max-height: 700px) {
+    .tecla { height: 54px; font-size: 26px; }
+    #campo { font-size: 28px; padding: 12px 76px 12px 20px; }
+    .barra { min-height: 64px; padding: 8px 20px; }
+    .barra .logo { height: 44px; }
+    .pregunta { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. BIENVENIDA ======================= -->
+<section class="pantalla activa" id="inicio" aria-label="Inicio">
+  <img class="logo-grande" src="logo.png" alt="Parroquia San Juan Capistrano" draggable="false">
+  <h1>Encuentre a su ser querido</h1>
+  <p class="sub">Le ayudamos a ubicar el nicho donde descansa.</p>
+  <button class="boton-comenzar" id="btnComenzar">Toque aquí para buscar <span aria-hidden="true">›</span></button>
+  <div class="pie">Si necesita ayuda, con gusto le atendemos en la oficina parroquial.</div>
+</section>
+
+<!-- ======================= 2. BUSCAR ======================= -->
+<section class="pantalla" id="buscar" aria-label="Buscar">
+  <div class="barra">
+    <img class="logo" src="logo.png" alt="" draggable="false">
+    <div class="titulo" id="titulo">Consulta de Nichos</div>
+    <button class="boton-sec btn-musica"><span class="ico">🔊</span> <span class="txt">Música</span></button>
+    <button class="boton-sec" id="btnAyuda"><span class="ico">?</span> Ayuda</button>
+    <button class="boton-sec" id="btnInicio1"><span class="ico">⌂</span> Inicio</button>
+  </div>
+  <div class="cuerpo">
+    <div class="pregunta">¿A quién busca? Escriba su <b>apellido</b> o su <b>nombre</b>:</div>
+    <div class="campo-caja">
+      <!-- inputmode="none": no aparece el teclado de la tablet, se usa el de la pantalla -->
+      <input id="campo" type="text" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false"
+             placeholder="Por ejemplo: Ramírez" aria-label="Nombre o apellido">
+      <button class="limpiar" id="btnLimpiar" aria-label="Borrar todo">✕</button>
+    </div>
+    <div id="estado" role="status" aria-live="polite"></div>
+    <div id="resultados"></div>
+  </div>
+  <div id="teclado" aria-label="Teclado"></div>
+</section>
+
+<!-- ======================= 3. UBICACIÓN ======================= -->
+<section class="pantalla" id="detalle" aria-label="Ubicación">
+  <div class="barra">
+    <button class="boton-sec" id="btnVolver"><span class="ico">‹</span> Buscar a otra persona</button>
+    <div class="titulo"></div>
+    <button class="boton-sec btn-musica"><span class="ico">🔊</span> <span class="txt">Música</span></button>
+    <button class="boton-sec" id="btnInicio2"><span class="ico">⌂</span> Inicio</button>
+  </div>
+  <div class="cuerpo">
+    <div class="izq">
+      <div class="etiqueta">En memoria de</div>
+      <h2 id="dNombre"></h2>
+      <div id="dFecha"></div>
+      <div class="ubicacion" id="dDatos"></div>
+      <div class="indicacion" id="dIndicacion"></div>
+      <div class="consejo">📷 Consejo: puede tomar una foto de esta pantalla con su celular.</div>
+    </div>
+    <div class="der">
+      <div class="mapa">
+        <svg id="svgMapa" viewBox="0 0 610 580" role="img" aria-label="Mapa del área de nichos">
+          <defs>
+            <pattern id="escH" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#ffffff"/><line x1="0" y1="0" x2="8" y2="0" stroke="#c5ceac" stroke-width="2"/>
+            </pattern>
+            <pattern id="escV" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c5ceac" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <!-- Edificio -->
+          <polygon points="190,22 600,22 600,558 190,558 20,390 20,190" fill="#f7f8f2" stroke="#3d4d1f" stroke-width="6" stroke-linejoin="round"/>
+          <!-- Capilla -->
+          <rect x="473" y="25" width="124" height="530" fill="#eef0e6"/>
+          <path d="M477,158 A205,205 0 0 1 477,422" fill="none" stroke="#e2cfa4" stroke-width="16" stroke-dasharray="22 4"/>
+          <path d="M508,133 A245,245 0 0 1 508,447" fill="none" stroke="#e2cfa4" stroke-width="16" stroke-dasharray="22 4"/>
+          <text x="572" y="290" transform="rotate(90 572 290)" text-anchor="middle" fill="#6b7a4a" font-size="15" font-weight="600" letter-spacing="3">CAPILLA</text>
+          <!-- Rotonda -->
+          <circle cx="320" cy="290" r="130" fill="#e9ece1" stroke="#b8c19a" stroke-width="3"/>
+          <circle cx="320" cy="290" r="88" fill="#ecdcb8"/>
+          <circle cx="320" cy="290" r="66" fill="#b4c88a"/>
+          <g fill="#6f8f3a" opacity=".9">
+            <circle cx="300" cy="265" r="16"/><circle cx="340" cy="262" r="16"/><circle cx="354" cy="296" r="16"/>
+            <circle cx="330" cy="324" r="16"/><circle cx="296" cy="318" r="16"/><circle cx="284" cy="290" r="14"/>
+          </g>
+          <circle cx="320" cy="290" r="11" fill="#f3efe2"/>
+          <rect x="432" y="255" width="18" height="70" rx="3" fill="#f3e6c8" stroke="#c9b27a"/>
+          <text x="320" y="400" text-anchor="middle" fill="#6b7a4a" font-size="12" font-weight="600" letter-spacing="2">ROTONDA</text>
+          <!-- Escaleras -->
+          <rect x="296" y="55" width="44" height="95" fill="url(#escH)" stroke="#c5ceac"/>
+          <rect x="296" y="430" width="44" height="95" fill="url(#escH)" stroke="#c5ceac"/>
+          <rect x="48" y="268" width="132" height="44" fill="url(#escV)" stroke="#c5ceac"/>
+          <!-- Secciones (se dibujan desde JavaScript) -->
+          <g id="gSecciones"></g>
+        </svg>
+        <div class="leyenda" id="dLeyenda"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= VENTANAS ======================= -->
+<div class="ventana" id="vAyuda" role="dialog" aria-label="Cómo buscar">
+  <div class="caja">
+    <h2>Cómo buscar</h2>
+    <div class="pasos">
+      <div class="paso"><span class="n">1</span> Escriba el apellido con las letras grandes de abajo.</div>
+      <div class="paso"><span class="n">2</span> Toque el nombre de la persona que busca.</div>
+      <div class="paso"><span class="n">3</span> Vea en el mapa dónde se encuentra.</div>
+    </div>
+    <p class="nota">No se preocupe por los acentos ni por pequeños errores al escribir:<br>el buscador los entiende.</p>
+    <button class="boton-pri" id="btnEntendido">Entendido</button>
+  </div>
+</div>
+
+<div class="ventana" id="vSigue" role="dialog" aria-label="¿Sigue ahí?">
+  <div class="caja">
+    <h2>¿Sigue ahí?</h2>
+    <p class="nota">Por privacidad, la pantalla volverá al inicio en</p>
+    <div id="cuenta">15</div>
+    <button class="boton-pri" id="btnSigo">Sí, quiero continuar</button>
+  </div>
+</div>
+
+<!-- Administración: tocar 5 veces el título "Consulta de Nichos" en la pantalla de búsqueda -->
+<div class="ventana" id="vAdmin" role="dialog" aria-label="Administración">
+  <div class="caja admin">
+    <h2>Administración</h2>
+    <p>Registros cargados: <b id="totalReg"></b><br>De dónde salió la lista: <b id="origenReg"></b></p>
+    <p>Para cargar la base de datos, guarde su Excel como <b>CSV UTF-8</b> con estas columnas en la primera fila:<br>
+      <code>nombre</code>, <code>seccion</code>, <code>fila</code>, <code>columna</code> y <code>fallecimiento</code> (la fecha es opcional).</p>
+    <input type="file" id="archivo" accept=".csv,text/csv" style="font-size:18px">
+    <div id="estadoCarga"></div>
+    <button class="boton-pri claro" id="btnEjemplo">Volver a datos de ejemplo</button>
+    <button class="boton-pri" id="btnCerrarAdmin">Cerrar</button>
+  </div>
+</div>
+
+<!-- Música de fondo: poner el archivo "musica.mp3" en esta misma carpeta.
+     Si no existe, el kiosco funciona igual y los botones de música no aparecen. -->
+<audio id="musica" src="musica.mp3" loop preload="auto"></audio>
+
+<script src="datos.js"></script>
+<script>
+  // =========================================================
+  //  UTILIDADES
+  // =========================================================
+  const $ = id => document.getElementById(id);
+
+  // Quita acentos y mayúsculas: "Hernández" -> "hernandez"
+  function normalizar(texto) {
+    return String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  }
+
+  function escapar(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+
+  // "ROBERTO RAMIREZ DE LA O" -> "Roberto Ramirez de la O"
+  const PALABRAS_MINUSCULA = new Set(["de", "del", "la", "las", "los", "y", "e"]);
+  function nombreBonito(nombre) {
+    let i = 0;
+    return String(nombre || "").toLowerCase().replace(/\S+/g, w =>
+      (i++ > 0 && PALABRAS_MINUSCULA.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1));
+  }
+
+  // Acepta 2019-03-14, 14/03/2019 y 15-jun-10
+  function formatearFecha(f) {
+    if (!f) return "";
+    const m = String(f).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (m) f = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    const meses = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12 };
+    const t = normalizar(f).match(/^(\d{1,2})[\s\-\/.]+([a-z]{3})[a-z]*\.?[\s\-\/.]+(\d{2}|\d{4})$/);
+    if (t && meses[t[2]]) {
+      let anio = Number(t[3]);
+      if (t[3].length === 2) anio += (anio <= new Date().getFullYear() % 100) ? 2000 : 1900;
+      f = `${anio}-${String(meses[t[2]]).padStart(2, "0")}-${t[1].padStart(2, "0")}`;
+    }
+    const d = new Date(f + "T12:00:00");
+    if (isNaN(d)) return String(f);
+    return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // =========================================================
+  //  MAPA (datos de "ubicacion mapa nicho.xlsx" de la parroquia)
+  // =========================================================
+  const SECCIONES_MAPA = [
+    { num: "I",   nombre: "Piedad",       puntos: "345,48 455,48 470,70 470,120 430,160 345,160",   texto: [400, 98] },
+    { num: "II",  nombre: "Paz",          puntos: "181,48 291,48 291,160 206,160 166,120 166,70",   texto: [236, 98] },
+    { num: "III", nombre: "Bendición",    puntos: "90,140 170,140 205,178 185,262 45,262 45,190",   texto: [128, 198] },
+    { num: "IV",  nombre: "Misericordia", puntos: "90,440 170,440 205,402 185,318 45,318 45,390",   texto: [128, 378] },
+    { num: "V",   nombre: "Fe",           puntos: "181,532 291,532 291,420 206,420 166,460 166,510", texto: [236, 478] },
+    { num: "VI",  nombre: "Esperanza",    puntos: "345,532 455,532 470,510 470,460 430,420 345,420", texto: [400, 478] }
+  ];
+  const ARABIGO_A_ROMANO = { "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI" };
+
+  (function dibujarSecciones() {
+    const ns = "http://www.w3.org/2000/svg", g = $("gSecciones");
+    SECCIONES_MAPA.forEach(s => {
+      const grupo = document.createElementNS(ns, "g");
+      grupo.setAttribute("class", "sec");
+      grupo.dataset.num = s.num;
+      const pol = document.createElementNS(ns, "polygon");
+      pol.setAttribute("points", s.puntos);
+      const tNum = document.createElementNS(ns, "text");
+      tNum.setAttribute("class", "num"); tNum.setAttribute("text-anchor", "middle");
+      tNum.setAttribute("x", s.texto[0]); tNum.setAttribute("y", s.texto[1]);
+      tNum.textContent = s.num;
+      const tNom = document.createElementNS(ns, "text");
+      tNom.setAttribute("class", "nom"); tNom.setAttribute("text-anchor", "middle");
+      tNom.setAttribute("x", s.texto[0]); tNom.setAttribute("y", s.texto[1] + 26);
+      tNom.textContent = s.nombre.toUpperCase();
+      grupo.append(pol, tNum, tNom);
+      g.appendChild(grupo);
+    });
+  })();
+
+  // Busca la sección del mapa por nombre (Piedad), romano (I) o número (1)
+  function seccionEnMapa(seccion) {
+    let s = normalizar(seccion).toUpperCase().replace(/^SECCION\s+/, "");
+    if (ARABIGO_A_ROMANO[s]) s = ARABIGO_A_ROMANO[s];
+    return SECCIONES_MAPA.find(x => x.num === s || normalizar(x.nombre).toUpperCase() === s) || null;
+  }
+  function nombreSeccion(seccion) {
+    const sec = seccionEnMapa(seccion);
+    return sec ? sec.nombre : nombreBonito(seccion);
+  }
+
+  // =========================================================
+  //  DATOS
+  // =========================================================
+  // La lista principal es el archivo plantilla-captura.csv que está junto a esta página
+  // (en el hosting). Si no se puede leer (sin internet), se usa la última copia guardada
+  // en esta tablet, y si no hay ninguna, los ejemplos.
+  const ARCHIVO_LISTA = "plantilla-captura.csv";
+  let difuntos = JSON.parse(localStorage.getItem("difuntos") || "null") || DIFUNTOS_EJEMPLO;
+  let origenLista = localStorage.getItem("difuntos") ? "copia guardada en esta tablet" : "datos de ejemplo";
+  let ultimaDescarga = 0;
+  let indice = [];
+
+  // Convierte un texto a "cómo suena", para tolerar errores comunes de escritura:
+  // z/s/c, b/v, ll/y, h muda, qu/k, letras dobles...
+  function fonetica(texto) {
+    return normalizar(texto)
+      .replace(/[^a-z\s]/g, " ")
+      .replace(/ch/g, "#").replace(/h/g, "").replace(/#/g, "ch")
+      .replace(/ll/g, "y").replace(/v/g, "b").replace(/w/g, "u")
+      .replace(/z/g, "s").replace(/c(?=[ei])/g, "s").replace(/qu/g, "k").replace(/c(?!h)/g, "k")
+      .replace(/g(?=[ei])/g, "j")
+      .replace(/([a-z])\1+/g, "$1")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  function prepararIndice() {
+    indice = difuntos.map(p => ({ p, palabras: fonetica(p.nombre).split(" ").filter(Boolean) }));
+  }
+  prepararIndice();
+
+  // Distancia entre dos palabras (cuántas letras hay que cambiar)
+  function distancia(a, b) {
+    const fila = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let previo = fila[0]; fila[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = fila[j];
+        fila[j] = Math.min(fila[j] + 1, fila[j - 1] + 1, previo + (a[i - 1] === b[j - 1] ? 0 : 1));
+        previo = tmp;
+      }
+    }
+    return fila[b.length];
+  }
+
+  // Qué tan bien coincide un nombre con lo escrito (null = no coincide)
+  function puntuar(palabrasNombre, palabrasBusca) {
+    let total = 0, aproximado = false;
+    for (const q of palabrasBusca) {
+      let mejor = 0;
+      for (const w of palabrasNombre) {
+        if (w === q) mejor = Math.max(mejor, 4);
+        else if (w.startsWith(q)) mejor = Math.max(mejor, 3);
+        else if (q.length >= 3 && w.includes(q)) mejor = Math.max(mejor, 2);
+        else if (q.length >= 4 && (distancia(q, w.slice(0, q.length)) <= 1 || distancia(q, w) <= 1)) mejor = Math.max(mejor, 1);
+      }
+      if (!mejor) return null;
+      if (mejor === 1) aproximado = true;
+      total += mejor;
+    }
+    return { total, aproximado };
+  }
+
+  // =========================================================
+  //  NAVEGACIÓN ENTRE PANTALLAS
+  // =========================================================
+  let pantallaActual = "inicio";
+  function mostrar(id) {
+    document.querySelectorAll(".pantalla").forEach(s => s.classList.toggle("activa", s.id === id));
+    pantallaActual = id;
+    reiniciarEspera();
+  }
+  function irBuscar() {
+    if (pantallaActual === "inicio") iniciarMusica();
+    mostrar("buscar");
+    buscar();
+    setTimeout(() => $("campo").focus({ preventScroll: true }), 50);
+  }
+  function irInicio() {
+    cerrarVentanas();
+    $("campo").value = "";
+    buscar();
+    mostrar("inicio");
+    detenerMusica();
+    // Revisa si hay una lista nueva en internet (como máximo cada 5 minutos)
+    if (Date.now() - ultimaDescarga > 5 * 60 * 1000) cargarListaDeInternet();
+  }
+
+  // =========================================================
+  //  MÚSICA DE FONDO (empieza al tocar "Toque aquí para buscar")
+  // =========================================================
+  const musica = $("musica");
+  const VOLUMEN_MUSICA = 0.35;   // 0 = mudo, 1 = máximo. Suave para no molestar.
+  let musicaSilenciada = false;  // el visitante tocó "Sin música"
+  let fundido = null;
+
+  // Si no está el archivo musica.mp3, se esconden los botones de música
+  musica.addEventListener("error", () => {
+    document.querySelectorAll(".btn-musica").forEach(b => b.hidden = true);
+  });
+
+  // Sube o baja el volumen poco a poco (para que no entre de golpe)
+  function fundirVolumen(destino, ms, alTerminar) {
+    clearInterval(fundido);
+    const pasos = 30, inicio = musica.volume, salto = (destino - inicio) / pasos;
+    let n = 0;
+    fundido = setInterval(() => {
+      n++;
+      musica.volume = Math.min(1, Math.max(0, inicio + salto * n));
+      if (n >= pasos) { clearInterval(fundido); if (alTerminar) alTerminar(); }
+    }, ms / pasos);
+  }
+  function iniciarMusica() {
+    if (musicaSilenciada || musica.error) return;
+    if (musica.paused) { musica.volume = 0; musica.play().catch(() => {}); }
+    fundirVolumen(VOLUMEN_MUSICA, 2500);
+  }
+  function detenerMusica() {
+    musicaSilenciada = false;  // el siguiente visitante vuelve a tener música
+    actualizarBotonesMusica();
+    if (musica.paused) return;
+    fundirVolumen(0, 1500, () => { musica.pause(); musica.currentTime = 0; });
+  }
+  function actualizarBotonesMusica() {
+    document.querySelectorAll(".btn-musica").forEach(b => {
+      b.querySelector(".ico").textContent = musicaSilenciada ? "🔇" : "🔊";
+      b.querySelector(".txt").textContent = musicaSilenciada ? "Sin música" : "Música";
+      b.setAttribute("aria-label", musicaSilenciada ? "Encender la música" : "Apagar la música");
+    });
+  }
+  document.querySelectorAll(".btn-musica").forEach(b => b.onclick = () => {
+    musicaSilenciada = !musicaSilenciada;
+    if (musicaSilenciada) fundirVolumen(0, 600, () => musica.pause());
+    else iniciarMusica();
+    actualizarBotonesMusica();
+  });
+  actualizarBotonesMusica();
+
+  $("inicio").addEventListener("click", irBuscar);
+  $("btnInicio1").onclick = irInicio;
+  $("btnInicio2").onclick = irInicio;
+  $("btnVolver").onclick = () => { mostrar("buscar"); $("campo").focus({ preventScroll: true }); };
+
+  // =========================================================
+  //  BÚSQUEDA
+  // =========================================================
+  const MAX_RESULTADOS = 60;
+  const campo = $("campo"), resultados = $("resultados"), estado = $("estado");
+
+  function buscar() {
+    const texto = campo.value;
+    $("btnLimpiar").classList.toggle("visible", texto.length > 0);
+    const palabras = fonetica(texto).split(" ").filter(Boolean);
+    const letras = palabras.join("").length;
+
+    if (letras === 0) {
+      estado.textContent = "";
+      resultados.innerHTML = '<div class="guia"><span class="flecha">↓</span> Use las letras de abajo para escribir.</div>';
+      return;
+    }
+    if (letras < 2) {
+      estado.textContent = "Siga escribiendo…";
+      resultados.innerHTML = "";
+      return;
+    }
+
+    const encontrados = [];
+    for (const item of indice) {
+      const r = puntuar(item.palabras, palabras);
+      if (r) encontrados.push({ ...r, p: item.p });
+    }
+    const exactos = encontrados.filter(e => !e.aproximado);
+    const lista = (exactos.length ? exactos : encontrados)
+      .sort((a, b) => b.total - a.total || a.p.nombre.localeCompare(b.p.nombre, "es"));
+
+    if (lista.length === 0) {
+      estado.textContent = "";
+      resultados.innerHTML = `
+        <div class="vacio">
+          <h3>No encontramos a nadie con «${escapar(texto.trim())}»</h3>
+          <ul>
+            <li>Revise que el nombre esté bien escrito.</li>
+            <li>Pruebe escribiendo <b>solo el apellido</b>.</li>
+            <li>Si aun así no aparece, pregunte en la oficina parroquial.</li>
+          </ul>
+          <button class="boton-pri" id="btnOtraVez">Borrar y empezar de nuevo</button>
+        </div>`;
+      $("btnOtraVez").onclick = limpiarTodo;
+      return;
+    }
+
+    const n = lista.length;
+    if (!exactos.length) {
+      estado.innerHTML = "No encontramos ese nombre exacto. <b>¿Es alguna de estas personas?</b>";
+    } else if (n > MAX_RESULTADOS) {
+      estado.innerHTML = `Hay <b>${n} personas</b>. Escriba más letras para encontrarla más rápido.`;
+    } else {
+      estado.innerHTML = `<b>${n} ${n === 1 ? "persona encontrada" : "personas encontradas"}</b>. Toque el nombre para ver dónde se encuentra.`;
+    }
+
+    resultados.innerHTML = "";
+    resultados.scrollTop = 0;
+    lista.slice(0, MAX_RESULTADOS).forEach(({ p }) => {
+      const t = document.createElement("button");
+      t.className = "tarjeta";
+      t.innerHTML = `
+        <div class="info"><div class="nom"></div><div class="fec"></div></div>
+        <div class="ubi"></div>
+        <div class="ver">Ver ›</div>`;
+      t.querySelector(".nom").textContent = nombreBonito(p.nombre);
+      t.querySelector(".fec").textContent = p.fallecimiento ? "† " + formatearFecha(p.fallecimiento) : "";
+      t.querySelector(".ubi").textContent = [
+        nombreSeccion(p.seccion),
+        p.fila ? "Fila " + p.fila : "",
+        p.columna ? "Col. " + p.columna : ""
+      ].filter(Boolean).join(" · ");
+      t.onclick = () => mostrarDetalle(p);
+      resultados.appendChild(t);
+    });
+  }
+
+  function limpiarTodo() {
+    campo.value = "";
+    buscar();
+    campo.focus({ preventScroll: true });
+  }
+  $("btnLimpiar").onclick = limpiarTodo;
+  campo.addEventListener("input", buscar); // también funciona con teclado físico
+
+  // =========================================================
+  //  TECLADO EN PANTALLA (orden alfabético)
+  // =========================================================
+  const FILAS = ["ABCDEFGHI", "JKLMNÑOPQ", "RSTUVWXYZ"];
+  const teclado = $("teclado");
+  function crearTecla(texto, accion, clase, etiqueta) {
+    const b = document.createElement("button");
+    b.className = "tecla" + (clase ? " " + clase : "");
+    b.textContent = texto;
+    if (etiqueta) b.setAttribute("aria-label", etiqueta);
+    b.addEventListener("mousedown", e => e.preventDefault()); // no quita el cursor del campo
+    b.onclick = accion;
+    return b;
+  }
+  function escribir(l) { campo.value += l; buscar(); }
+  FILAS.forEach(fila => {
+    const div = document.createElement("div");
+    div.className = "fila";
+    [...fila].forEach(l => div.appendChild(crearTecla(l, () => escribir(l))));
+    teclado.appendChild(div);
+  });
+  const ultima = document.createElement("div");
+  ultima.className = "fila ultima";
+  ultima.append(
+    crearTecla("⌫ Borrar letra", () => { campo.value = campo.value.slice(0, -1); buscar(); }, "accion"),
+    crearTecla("Espacio", () => { if (campo.value && !campo.value.endsWith(" ")) escribir(" "); }, "accion"),
+    crearTecla("Borrar todo", limpiarTodo, "accion")
+  );
+  teclado.appendChild(ultima);
+
+  // =========================================================
+  //  PANTALLA DE UBICACIÓN
+  // =========================================================
+  function mostrarDetalle(p) {
+    const sec = seccionEnMapa(p.seccion);
+    const nomSec = sec ? sec.nombre : nombreBonito(p.seccion);
+
+    $("dNombre").textContent = nombreBonito(p.nombre);
+    $("dFecha").textContent = p.fallecimiento ? "† " + formatearFecha(p.fallecimiento) : "";
+
+    let html = "";
+    if (p.seccion) html += `<div class="dato seccion"><small>Sección</small><b>${escapar(nomSec)}</b>${sec ? `<div class="extra">Número ${sec.num}</div>` : ""}</div>`;
+    if (p.fila)    html += `<div class="dato"><small>Fila</small><b>${escapar(p.fila)}</b></div>`;
+    if (p.columna) html += `<div class="dato"><small>Columna</small><b>${escapar(p.columna)}</b></div>`;
+    $("dDatos").innerHTML = html;
+
+    let indicacion = `Diríjase a la sección <b>${escapar(nomSec)}</b>`;
+    if (sec) indicacion += ` (número ${sec.num}), marcada en rojo en el mapa`;
+    indicacion += ".";
+    if (p.fila && p.columna) indicacion += ` Ahí busque la <b>fila ${escapar(p.fila)}</b> y la <b>columna ${escapar(p.columna)}</b>.`;
+    else if (p.fila) indicacion += ` Ahí busque la <b>fila ${escapar(p.fila)}</b>.`;
+    $("dIndicacion").innerHTML = indicacion;
+
+    document.querySelectorAll("#gSecciones .sec").forEach(g =>
+      g.classList.toggle("activa", !!sec && g.dataset.num === sec.num));
+    if (sec) $("dLeyenda").innerHTML = `Se encuentra en la <span class="rojo">Sección ${sec.num} · ${escapar(sec.nombre)}</span>`;
+    $("detalle").classList.toggle("sin-mapa", !sec);
+
+    mostrar("detalle");
+  }
+
+  // =========================================================
+  //  AYUDA
+  // =========================================================
+  $("btnAyuda").onclick = () => $("vAyuda").classList.add("visible");
+  $("btnEntendido").onclick = () => $("vAyuda").classList.remove("visible");
+
+  function cerrarVentanas() {
+    document.querySelectorAll(".ventana").forEach(v => v.classList.remove("visible"));
+    clearInterval(tCuenta);
+  }
+
+  // =========================================================
+  //  INACTIVIDAD: aviso amable "¿Sigue ahí?" antes de volver al inicio
+  // =========================================================
+  const ESPERA_AVISO = 45000;  // 45 s sin tocar la pantalla
+  const SEGUNDOS_AVISO = 15;   // cuenta regresiva del aviso
+  let tAviso, tCuenta;
+
+  function reiniciarEspera() {
+    clearTimeout(tAviso);
+    if (pantallaActual !== "inicio") tAviso = setTimeout(mostrarAviso, ESPERA_AVISO);
+  }
+  function mostrarAviso() {
+    if ($("vAdmin").classList.contains("visible")) { reiniciarEspera(); return; }
+    let seg = SEGUNDOS_AVISO;
+    $("cuenta").textContent = seg;
+    $("vSigue").classList.add("visible");
+    tCuenta = setInterval(() => {
+      seg--;
+      $("cuenta").textContent = seg;
+      if (seg <= 0) irInicio();
+    }, 1000);
+  }
+  function actividad() {
+    if ($("vSigue").classList.contains("visible")) {
+      $("vSigue").classList.remove("visible");
+      clearInterval(tCuenta);
+    }
+    reiniciarEspera();
+  }
+  ["pointerdown", "keydown"].forEach(e => document.addEventListener(e, actividad, true));
+  document.addEventListener("scroll", actividad, true);
+
+  // =========================================================
+  //  ADMINISTRACIÓN: tocar 5 veces el título "Consulta de Nichos"
+  // =========================================================
+  let toques = 0, toqueTimer;
+  $("titulo").addEventListener("click", () => {
+    toques++;
+    clearTimeout(toqueTimer);
+    toqueTimer = setTimeout(() => toques = 0, 1500);
+    if (toques >= 5) { toques = 0; abrirAdmin(); }
+  });
+  function abrirAdmin() {
+    $("totalReg").textContent = difuntos.length;
+    $("origenReg").textContent = origenLista;
+    $("estadoCarga").textContent = "";
+    $("archivo").value = "";
+    $("vAdmin").classList.add("visible");
+  }
+  $("btnCerrarAdmin").onclick = () => $("vAdmin").classList.remove("visible");
+  $("btnEjemplo").onclick = () => {
+    localStorage.removeItem("difuntos");
+    difuntos = DIFUNTOS_EJEMPLO;
+    origenLista = "datos de ejemplo";
+    prepararIndice();
+    abrirAdmin();
+    buscar();
+  };
+
+  // Lee el CSV. Acepta separador "," o ";" y archivos UTF-8 o de Excel antiguo (windows-1252).
+  $("archivo").addEventListener("change", e => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      try {
+        const lista = leerCSV(decodificar(lector.result));
+        if (lista.length === 0) throw new Error("No se encontraron registros válidos.");
+        difuntos = lista;
+        localStorage.setItem("difuntos", JSON.stringify(lista));
+        origenLista = "archivo cargado a mano en esta tablet";
+        prepararIndice();
+        $("estadoCarga").textContent = "✔ Se cargaron " + lista.length + " registros.";
+        $("totalReg").textContent = lista.length;
+        $("origenReg").textContent = origenLista;
+        buscar();
+      } catch (err) {
+        $("estadoCarga").textContent = "✖ " + err.message;
+      }
+    };
+    lector.readAsArrayBuffer(archivo);
+  });
+
+  // Convierte los bytes del archivo en texto: UTF-8, o Excel antiguo (windows-1252) si no lo es
+  function decodificar(bytes) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch { return new TextDecoder("windows-1252").decode(bytes); }
+  }
+
+  // Descarga plantilla-captura.csv del hosting y lo usa como lista principal
+  async function cargarListaDeInternet() {
+    ultimaDescarga = Date.now();
+    try {
+      const respuesta = await fetch(ARCHIVO_LISTA, { cache: "no-store" });
+      if (!respuesta.ok) return;
+      const lista = leerCSV(decodificar(await respuesta.arrayBuffer()));
+      if (lista.length === 0) return;
+      difuntos = lista;
+      localStorage.setItem("difuntos", JSON.stringify(lista));  // copia por si se va el internet
+      origenLista = "archivo " + ARCHIVO_LISTA + " (internet)";
+      prepararIndice();
+      if (pantallaActual === "buscar") buscar();
+    } catch { /* sin internet: se queda con la copia guardada */ }
+  }
+  cargarListaDeInternet();
+
+  function leerCSV(texto) {
+    const lineas = texto.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+    if (lineas.length < 2) return [];
+    const sep = (lineas[0].match(/;/g) || []).length > (lineas[0].match(/,/g) || []).length ? ";" : ",";
+    const dividir = linea => {
+      const celdas = []; let actual = "", comillas = false;
+      for (const c of linea) {
+        if (c === '"') comillas = !comillas;
+        else if (c === sep && !comillas) { celdas.push(actual); actual = ""; }
+        else actual += c;
+      }
+      celdas.push(actual);
+      return celdas.map(s => s.trim());
+    };
+    const enc = dividir(lineas[0]).map(normalizar);
+    const col = nombre => enc.findIndex(h => h === nombre || h.startsWith(nombre));
+    const iNom = col("nombre"), iSec = col("seccion"), iFil = col("fila"), iCol = col("columna");
+    let iFec = col("fallecimiento"); if (iFec < 0) iFec = col("fecha");
+    const faltan = [["nombre", iNom], ["seccion", iSec], ["fila", iFil], ["columna", iCol]]
+      .filter(([, i]) => i < 0).map(([n]) => n);
+    if (faltan.length)
+      throw new Error("Falta la columna: " + faltan.join(", ") + ". La primera fila debe tener: nombre, seccion, fila, columna, fallecimiento.");
+    return lineas.slice(1).map(dividir).filter(c => c[iNom]).map(c => ({
+      nombre: c[iNom], seccion: c[iSec], fila: c[iFil], columna: c[iCol],
+      fallecimiento: iFec >= 0 ? c[iFec] : ""
+    }));
+  }
+
+  // Evita el menú de clic largo en pantallas táctiles
+  document.addEventListener("contextmenu", e => e.preventDefault());
+
+  buscar();
+</script>
+</body>
+</html>
