@@ -1,6 +1,38 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 7 (la recomendada): la v6 un poco más lenta, 30 s
+## Versión 8 (final, la recomendada): 30 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v8_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v8_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v8_grande.jpg` | Portada: tu logo y "¡El salón más GRANDE e INTERACTIVO!" sobre la resbaladilla. |
+
+Es la v7 con la foto nueva del salón con mesas: la decoración de cumpleaños, las mesas con manteles de colores y los juegos al fondo. Se usa en dos lugares:
+
+- **Razón 1, "El salón más GRANDE":** la toma recorre el salón de la decoración, a la izquierda, hasta los juegos, a la derecha.
+- **"¡Hermosillo ya nos conoce!":** de fondo, desenfocada.
+
+Guion final (30 s):
+
+| Tiempo | Escena |
+|---|---|
+| 0–2.3 s | Gancho: "PAPÁS DE HERMOSILLO: ¿OTRA FIESTA EN CASA? 😩" |
+| 2.3–4.6 s | Video de la resbaladilla, tu logo y "¡El salón más GRANDE e INTERACTIVO!" |
+| 4.6–6.3 s | "3 RAZONES" |
+| 6.3–8.7 s | 1) El salón más GRANDE (salón con mesas y la torre) |
+| 8.7–11 s | 2) El más INTERACTIVO (trampolín y carritos chocones en toma abierta) |
+| 11–13.3 s | 3) Juegos para TODAS LAS EDADES (casita y cuerdas) |
+| 13.3–16.2 s | "¡Hermosillo ya nos conoce!" (+35,755 y +6,856) |
+| 16.2–19.6 s | "¡Y MUCHO MÁS!": resbaladillas, piñatas y decoración temática |
+| 19.6–23.1 s | Agenda de fines de semana tachándose, con "¡Aparta tu fecha HOY!" |
+| 23.1–30 s | Logo, "¡El más grande e interactivo!", WhatsApp 662 218 1819, dirección y @usuario |
+
+Estos archivos no están en GitHub porque muestran a niños reales: guárdalos en tu celular o en tu Drive. Para anuncios pagados, revisa las advertencias de la v3 y la v5: personajes con licencia en la decoración, el nombre en el pastel y el permiso de los papás.
+
+---
+
+## Versión 7: la v6 un poco más lenta, 30 s
 
 | Archivo | Para qué |
 |---|---|
@@ -198,6 +230,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 8: igual que la versión 7, pero con `render8.py` (y `cues8.json`, `video8_raw.mp4`). La foto nueva va en la carpeta del salón como `mesas.jpg`; `prep_salon.py` la prepara junto con las demás.
 
 Versión 7: `python3 render7.py cues cues7.json && REEL_DUR=26 REEL_STRETCH=1.1538462 python3 music3.py cues7.json && REEL_SALON=/ruta/salon/ python3 render7.py video video7_raw.mp4 && python3 mix.py` (las marcas de tiempo de `cues7.json` van en el tiempo de la v6; `music3.py` las estira).
 

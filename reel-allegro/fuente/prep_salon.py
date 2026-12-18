@@ -1,6 +1,6 @@
 """Prepara el material del salón para render3.py.
 Uso: python3 prep_salon.py /ruta/salon/
-La carpeta debe tener las fotos (casita, torre, salon_mesas, decoracion_minions, pinata,
+La carpeta debe tener las fotos (casita, torre, salon_mesas, mesas (v8), decoracion_minions, pinata,
 trampolin_ninos, cuerdas, carritos .jpg), video.mp4 (la resbaladilla, vertical)
 y, para la v5 y la v6, pastel.mp4 (la mesa del pastel con su decoración).
 Crea prep/ (fotos con color y fondos desenfocados) y vid/ (cuadros del video a 1080x1920).
