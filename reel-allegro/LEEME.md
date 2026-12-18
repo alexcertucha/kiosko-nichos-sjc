@@ -1,6 +1,24 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 6 (la recomendada): la decoración temática luce, 26 s
+## Versión 7 (la recomendada): la v6 un poco más lenta, 30 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v7_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v7_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v7_grande.jpg` | Portada: tu logo y "¡El salón más GRANDE e INTERACTIVO!" sobre la resbaladilla. |
+
+Es la misma edición que la v6, pero todo va un 13% más lento, para que se alcancen a leer los textos: el reel pasa de 26 a 30 s. Cada texto dura un poco más en pantalla; por ejemplo, cada razón pasa de 2 a 2.3 s. La música se volvió a generar a 104 BPM (antes 120), así que los cortes siguen cayendo con el ritmo.
+
+El WhatsApp 662 218 1819 está confirmado.
+
+Igual que las anteriores, estos archivos no están en GitHub porque muestran a niños reales. La advertencia de la v5 sobre Zootopia 2 y el nombre en el pastel también aplica.
+
+**Tip:** en el texto de la publicación y en tu biografía pon el enlace directo a tu WhatsApp: `wa.me/526622181819`. Al tocarlo se abre el chat sin tener que guardar el número.
+
+---
+
+## Versión 6: la decoración temática luce, 26 s
 
 | Archivo | Para qué |
 |---|---|
@@ -124,7 +142,7 @@ Lleva tu logo 3D oficial, tus colores, las siluetas de niños saltando de tu ima
 | 17.5–20 s | Chat simulado con tu foto de perfil |
 | 20–26 s | Logo, lema, botón de WhatsApp 662 218 1819, dirección, @usuario y "¡Te esperamos!" |
 
-Pendiente: confirmar que 662 218 1819 recibe WhatsApp.
+El WhatsApp 662 218 1819 está confirmado.
 
 ---
 
@@ -180,6 +198,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 7: `python3 render7.py cues cues7.json && REEL_DUR=26 REEL_STRETCH=1.1538462 python3 music3.py cues7.json && REEL_SALON=/ruta/salon/ python3 render7.py video video7_raw.mp4 && python3 mix.py` (las marcas de tiempo de `cues7.json` van en el tiempo de la v6; `music3.py` las estira).
 
 Versión 6: igual que la versión 3, pero con `render6.py` (y `cues6.json`, `video6_raw.mp4`).
 
