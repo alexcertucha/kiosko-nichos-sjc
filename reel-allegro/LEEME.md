@@ -1,6 +1,26 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 4 (la recomendada): "el más grande e interactivo, con juegos para todas las edades", 26 s
+## Versión 5 (la recomendada): como la v4, con el pastel y los carritos en toma abierta, 26 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v5_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v5_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v5_grande.jpg` | Portada: tu logo y "¡El salón más GRANDE e INTERACTIVO!" sobre la resbaladilla. |
+
+Cambios respecto a la v4:
+
+- Se quitó la foto de la decoración de Minions.
+- En "¡Y MUCHO MÁS!", su lugar lo ocupa 1 s del video de la mesa de pastel (segundos 9.1 a 10.1 del original), con un acercamiento que sigue al pastel y la etiqueta "¡Y el pastel!".
+- Los carritos chocones van en toma abierta: la foto completa como franja horizontal, con los tres carritos y sin el logo de la pared.
+
+Igual que la v3 y la v4, estos archivos no están en GitHub porque muestran a niños reales.
+
+Antes de pagar publicidad: la mesa del pastel es de Zootopia 2 (personajes de Disney) y el pastel lleva el nombre de un niño. Aplica lo mismo que con los Minions y con las caras de los niños.
+
+---
+
+## Versión 4: "el más grande e interactivo, con juegos para todas las edades", 26 s
 
 | Archivo | Para qué |
 |---|---|
@@ -140,6 +160,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 5: igual que la versión 3, pero con `render5.py` (y `cues5.json`, `video5_raw.mp4`); `prep_salon.py` también prepara `pastel.mp4`.
 
 Versión 4: igual que la versión 3, pero con `render4.py` (y `cues4.json`, `video4_raw.mp4`).
 

@@ -1,7 +1,8 @@
 """Prepara el material del salón para render3.py.
 Uso: python3 prep_salon.py /ruta/salon/
 La carpeta debe tener las fotos (casita, torre, salon_mesas, decoracion_minions, pinata,
-trampolin_ninos, cuerdas, carritos .jpg) y video.mp4 (la resbaladilla, vertical).
+trampolin_ninos, cuerdas, carritos .jpg), video.mp4 (la resbaladilla, vertical)
+y, para la v5, pastel.mp4 (la mesa del pastel).
 Crea prep/ (fotos con color y fondos desenfocados) y vid/ (cuadros del video a 1080x1920).
 """
 import sys, os, glob, subprocess
@@ -13,6 +14,11 @@ os.makedirs(D + "vid", exist_ok=True)
 subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", D + "video.mp4", "-vf",
                 "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,eq=saturation=1.12:contrast=1.04",
                 "-q:v", "2", D + "vid/f_%03d.jpg"], check=True)
+if os.path.exists(D + "pastel.mp4"):   # v5: tramo del pastel (segundos 8.4 a 10.6 del video)
+    os.makedirs(D + "pastel", exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "8.4", "-t", "2.2", "-i", D + "pastel.mp4",
+                    "-vf", "scale=1080:1920:flags=lanczos,unsharp=5:5:0.7,eq=saturation=1.12:contrast=1.04",
+                    "-q:v", "2", D + "pastel/f_%04d.jpg"], check=True)
 for f in sorted(glob.glob(D + "*.jpg")):
     n = os.path.basename(f)[:-4]
     im = Image.open(f).convert("RGB")
