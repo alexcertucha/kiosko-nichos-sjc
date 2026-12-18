@@ -1,4 +1,30 @@
-# Reel publicitario: Allegro Fiestas Infantiles (versión 1)
+# Reel publicitario: Allegro Fiestas Infantiles
+
+## Versión 2 (la recomendada): con tu marca real, 26 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v2_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v2_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v2_logo.jpg` / `portada_v2_gancho.jpg` | Portadas. |
+
+Lleva tu logo 3D oficial, tus colores, las siluetas de niños saltando de tu imagen de perfil, tu lema "¡El mejor lugar para tus piñatas!", Hermosillo, tus números de Facebook (35,755 seguidores y 6,856 visitas registradas), el 662 218 1819 y la dirección de Las Quintas.
+
+| Tiempo | Escena |
+|---|---|
+| 0–2 s | "PAPÁS DE HERMOSILLO: ¿OTRA FIESTA EN CASA? 😩", con una X roja encima |
+| 2–4 s | Tu logo 3D aparece con confeti, globos y niños saltando, más tu lema |
+| 4–11.5 s | "3 RAZONES": un espacio hecho para niños, tú no limpias nada y tú solo disfrutas |
+| 11.5–14 s | "¡Hermosillo ya nos conoce!": contadores de +35,755 y +6,856, y Las Quintas |
+| 14–17.5 s | Agenda de fines de semana tachándose, con "¡Aparta tu fecha HOY!" |
+| 17.5–20 s | Chat simulado con tu foto de perfil |
+| 20–26 s | Logo, lema, botón de WhatsApp 662 218 1819, dirección, @usuario y "¡Te esperamos!" |
+
+Pendiente: confirmar que 662 218 1819 recibe WhatsApp y, cuando las tengas, agregar fotos y videos reales del salón.
+
+---
+
+## Versión 1 (anterior): 100% animada, 24 s
 
 Formato: 1080×1920 (9:16), 30 fps, 24 s, H.264 + AAC. Listo para Reels, TikTok y Stories.
 
@@ -22,7 +48,7 @@ Formato: 1080×1920 (9:16), 30 fps, 24 s, H.264 + AAC. Listo para Reels, TikTok 
 
 ## Pendiente para la versión 2
 
-1. **Número de WhatsApp.** Ahora dice "Tu número aquí".
+1. **Número de WhatsApp.** Ahora dice "Tu número aquí". La versión 2 ya usa el 662 218 1819.
 2. **Tus videos y fotos del local**, de preferencia los originales del celular, grabados en vertical. Los meto detrás de las 3 razones y en un recorrido rápido del salón.
 3. **Tu logo** en PNG. Ahora el reel usa un logotipo hecho con letras.
 4. Revisa que los textos de las razones describan bien tu local.
@@ -50,6 +76,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 2: `python3 render2.py cues cues2.json && REEL_DUR=26 python3 music2.py cues2.json && python3 render2.py video video2_raw.mp4 && python3 mix.py` (las imágenes de la marca están en `fuente/media/`; indica la ruta con `REEL_MEDIA=`).
 
 ```
 python3 render.py cues cues.json && python3 music.py cues.json   # música y efectos
