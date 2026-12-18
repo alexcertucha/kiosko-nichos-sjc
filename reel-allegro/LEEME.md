@@ -1,6 +1,42 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 3 (la recomendada): con fotos y video reales del salón, 26 s
+## Versión 4 (la recomendada): "el más grande e interactivo, con juegos para todas las edades", 26 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v4_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v4_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v4_grande.jpg` | Portada: tu logo y "¡El salón más GRANDE e INTERACTIVO!" sobre la resbaladilla. |
+
+Igual que la v3, estos archivos no están en GitHub porque muestran a niños reales.
+
+| Tiempo | Escena |
+|---|---|
+| 0–2 s | Gancho: "PAPÁS DE HERMOSILLO: ¿OTRA FIESTA EN CASA? 😩" |
+| 2–4 s | Video de la resbaladilla, tu logo y "¡El salón más GRANDE e INTERACTIVO!" |
+| 4–5.5 s | "3 RAZONES" |
+| 5.5–7.5 s | 1) El salón más GRANDE (salón con mesas y juegos al fondo, la torre) |
+| 7.5–9.5 s | 2) El más INTERACTIVO (trampolín y carritos chocones) |
+| 9.5–11.5 s | 3) Juegos para TODAS LAS EDADES ("Para los más peques" en la casita, "Para los más grandes" en las cuerdas) |
+| 11.5–14 s | "¡Hermosillo ya nos conoce!" (+35,755 y +6,856) |
+| 14–17 s | "¡Y MUCHO MÁS!": resbaladillas, piñatas y fiestas temáticas |
+| 17–20 s | Agenda de fines de semana tachándose, con "¡Aparta tu fecha HOY!" |
+| 20–26 s | Logo, "¡El más grande e interactivo!", botón de WhatsApp 662 218 1819, dirección y @usuario |
+
+La frase no dice "de Hermosillo". Si puedes respaldar que es el más grande de la ciudad, se puede agregar. Las advertencias de la v3 (personajes con licencia y permiso de los papás) también aplican aquí.
+
+### Texto sugerido para esta versión
+
+> ¡El salón de fiestas infantiles más GRANDE e INTERACTIVO! 🎉
+> Trampolín, circuito de cuerdas, carritos chocones, resbaladillas y juegos para todas las edades. 🎈
+> 📲 Aparta tu fecha por WhatsApp: 662 218 1819
+> 📍 Dr. José Miró Abella #14, Las Quintas, Hermosillo
+>
+> #fiestasinfantiles #hermosillo #fiestasinfantileshermosillo #salondefiestas #cumpleañosinfantil #salondefiestasinfantiles #hermosillosonora
+
+---
+
+## Versión 3: con fotos y video reales del salón, 26 s
 
 | Archivo | Para qué |
 |---|---|
@@ -104,6 +140,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 4: igual que la versión 3, pero con `render4.py` (y `cues4.json`, `video4_raw.mp4`).
 
 Versión 3: primero prepara el material del salón con `python3 prep_salon.py /ruta/salon/` (la carpeta lleva las 8 fotos y `video.mp4`; los nombres están en el script). Después: `REEL_SALON=/ruta/salon/ python3 render3.py cues cues3.json && REEL_DUR=26 python3 music2.py cues3.json && REEL_SALON=/ruta/salon/ python3 render3.py video video3_raw.mp4 && python3 mix.py`. Las fotos del salón no están en el repositorio.
 
