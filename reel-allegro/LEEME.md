@@ -1,6 +1,26 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 5 (la recomendada): como la v4, con el pastel y los carritos en toma abierta, 26 s
+## Versión 6 (la recomendada): la decoración temática luce, 26 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v6_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v6_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v6_grande.jpg` | Portada: tu logo y "¡El salón más GRANDE e INTERACTIVO!" sobre la resbaladilla. |
+
+Cambio respecto a la v5: en "¡Y MUCHO MÁS!", la toma cerrada del pastel se cambió por un recorrido de 1.5 s por toda la decoración, sin acercamiento y con la etiqueta "Decoración temática". Se usan los segundos 1 a 4.9 del video, acelerados a 2.6x: la columna de globos, los muñecos, el fondo, la mesa con el pastel y la serpiente. Para darle ese tiempo, las resbaladillas y las piñatas duran 0.75 s cada una; el resto del reel no cambia.
+
+| Tiempo | Escena |
+|---|---|
+| 14–14.75 s | Resbaladillas |
+| 14.75–15.5 s | Piñatas |
+| 15.5–17 s | Decoración temática (recorrido por la mesa del pastel) |
+
+Igual que las anteriores, estos archivos no están en GitHub porque muestran a niños reales. La advertencia de la v5 sobre Zootopia 2 y el nombre en el pastel también aplica.
+
+---
+
+## Versión 5: como la v4, con el pastel y los carritos en toma abierta, 26 s
 
 | Archivo | Para qué |
 |---|---|
@@ -160,6 +180,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 6: igual que la versión 3, pero con `render6.py` (y `cues6.json`, `video6_raw.mp4`).
 
 Versión 5: igual que la versión 3, pero con `render5.py` (y `cues5.json`, `video5_raw.mp4`); `prep_salon.py` también prepara `pastel.mp4`.
 
