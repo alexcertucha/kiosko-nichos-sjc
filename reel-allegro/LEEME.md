@@ -1,6 +1,34 @@
 # Reel publicitario: Allegro Fiestas Infantiles
 
-## Versión 2 (la recomendada): con tu marca real, 26 s
+## Versión 3 (la recomendada): con fotos y video reales del salón, 26 s
+
+| Archivo | Para qué |
+|---|---|
+| `allegro_reel_v3_con_musica.mp4` | Publicar o usar en anuncios pagados. Música original, libre de derechos. |
+| `allegro_reel_v3_sin_musica.mp4` | Solo efectos, para ponerle un audio en tendencia en Instagram. |
+| `portada_v3_logo.jpg` / `portada_v3_salon.jpg` | Portadas. |
+
+**Estos archivos no están en GitHub.** El repositorio es público y la v3 muestra la cara de niños reales, así que se entregaron por el chat y quedaron fuera del repositorio con `.gitignore`. Guárdalos en tu celular o en tu Drive.
+
+| Tiempo | Escena |
+|---|---|
+| 0–2 s | Gancho: "PAPÁS DE HERMOSILLO: ¿OTRA FIESTA EN CASA? 😩", con una X roja |
+| 2–4 s | Tu video de la resbaladilla con tu logo 3D, confeti y "¡Mejor celébralo en Allegro!" |
+| 4–5.5 s | "3 RAZONES" |
+| 5.5–11.5 s | 1) Un espacio hecho PARA NIÑOS (casita y torre) · 2) Tú no limpias ¡NADA! (salón con mesas y decoración) · 3) Tú solo llegas y DISFRUTAS (piñata) |
+| 11.5–14 s | "¡Hermosillo ya nos conoce!" (+35,755 y +6,856), sobre el salón desenfocado |
+| 14–17 s | "¡Y MUCHO MÁS!": trampolín, circuito de cuerdas y carritos chocones |
+| 17–20 s | Agenda de fines de semana tachándose, con "¡Aparta tu fecha HOY!" |
+| 20–26 s | Logo, lema, botón de WhatsApp 662 218 1819, dirección, @usuario y "¡Te esperamos!" |
+
+Antes de pagar publicidad con esta versión:
+
+- **Personajes con licencia.** La foto de la decoración muestra Minions y la piñata es de un personaje de película. Meta puede rechazar o limitar un anuncio pagado por eso. Para publicar normal no suele pasar nada. Si lo rechazan, pide cambiar esas dos tomas por otras fotos del salón.
+- **Niños en el anuncio.** Pide permiso a los papás de los niños que salen con la cara visible.
+
+---
+
+## Versión 2: con tu marca real, sin fotos del salón, 26 s
 
 | Archivo | Para qué |
 |---|---|
@@ -20,7 +48,7 @@ Lleva tu logo 3D oficial, tus colores, las siluetas de niños saltando de tu ima
 | 17.5–20 s | Chat simulado con tu foto de perfil |
 | 20–26 s | Logo, lema, botón de WhatsApp 662 218 1819, dirección, @usuario y "¡Te esperamos!" |
 
-Pendiente: confirmar que 662 218 1819 recibe WhatsApp y, cuando las tengas, agregar fotos y videos reales del salón.
+Pendiente: confirmar que 662 218 1819 recibe WhatsApp.
 
 ---
 
@@ -53,7 +81,7 @@ Formato: 1080×1920 (9:16), 30 fps, 24 s, H.264 + AAC. Listo para Reels, TikTok 
 3. **Tu logo** en PNG. Ahora el reel usa un logotipo hecho con letras.
 4. Revisa que los textos de las razones describan bien tu local.
 
-Para pasarme el material, súbelo a esta carpeta en GitHub (Add file → Upload files).
+Para pasarme fotos o videos, mándalos por el chat. No los subas a GitHub: este repositorio es público.
 
 ## Texto sugerido para la publicación
 
@@ -76,6 +104,8 @@ Agrega también el hashtag de tu ciudad, por ejemplo #fiestasinfantiles[tuciudad
 
 Necesita Python 3 con Pillow, NumPy y SciPy, ffmpeg y las fuentes Lilita One y Poppins (Google Fonts). Indica dónde están con `REEL_FONTS=/ruta/`.
 Los datos de la marca (nombre, @usuario, WhatsApp) están en `BRAND`, al principio de `render.py`.
+
+Versión 3: primero prepara el material del salón con `python3 prep_salon.py /ruta/salon/` (la carpeta lleva las 8 fotos y `video.mp4`; los nombres están en el script). Después: `REEL_SALON=/ruta/salon/ python3 render3.py cues cues3.json && REEL_DUR=26 python3 music2.py cues3.json && REEL_SALON=/ruta/salon/ python3 render3.py video video3_raw.mp4 && python3 mix.py`. Las fotos del salón no están en el repositorio.
 
 Versión 2: `python3 render2.py cues cues2.json && REEL_DUR=26 python3 music2.py cues2.json && python3 render2.py video video2_raw.mp4 && python3 mix.py` (las imágenes de la marca están en `fuente/media/`; indica la ruta con `REEL_MEDIA=`).
 
